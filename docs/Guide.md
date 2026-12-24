@@ -1,5 +1,7 @@
 # Mode3 user guide
 
+Already have a loop you like? [Put the processed audio on your timeline](#put-a-processed-loop-on-the-timeline).
+
 ## Choose your source
 
 | Editor status | Source | Playback |
@@ -62,13 +64,53 @@ Host automation covers the controls, including mute and tuning modes. Ordinary i
 
 **Filter** always stays independent per voice. Turn left for low-pass and right for high-pass. Double-click for neutral. Resonance emphasizes the cutoff and Drive adds compensated soft saturation. Center and bypass become fully dry after a short ramp.
 
-## Render and drag a WAV
+## Put a processed loop on the timeline
 
-1. In file or capture mode, select the fragment and set the voices and effects. Open **Render**.
-2. Choose **Seconds** or **Bars**. Bars use host tempo and meter when supplied, otherwise use the displayed manual settings. These values are fixed when rendering begins.
-3. Optionally enable **Boundary crossfade** for 1–200 ms, initially 10 ms. Choose **Save folder…** or keep **Music → Mode3 → Renders**.
-4. Click **Render**. The worker writes a unique stereo 32-bit floating-point WAV at the active sample rate. It starts at the fragment's beginning with a snapshot of the voices, effects, output and loop fade. Changes during export, including DAW automation and tempo moves, have no effect on this WAV.
-5. Click **Preview** to hear the saved result once, then drag **Drag rendered audio** onto a DAW track. **Show file** opens its folder for manual import. The original render stays in place.
+Use **Render** after capturing a passage or loading a file. Mode3 combines the audible voices and effects into one stereo WAV. You decide where to place the clip in your project. If the editor says **ARA / HOST REGIONS**, use the [host’s bounce or render command](#ara-and-logic-pro).
+
+### Example — place a four-bar loop at bar 9
+
+1. Create an empty **audio track** with no Mode3 insert. Keep the original track so you can edit the loop later.
+2. In Mode3, open the **Render** tab beside **Effects**. Choose **Bars**, then enter **4** for **Length**. Check the tempo and time signature. At 120 BPM in 4/4 the WAV will last eight seconds, even if the selected fragment is shorter.
+3. Click the green **Render** button below the save folder. Wait for **Rendered** beside the button. The box at the bottom can still show the previous file while the next render is in progress. **Preview** is optional.
+4. Press and hold anywhere in the **Drag rendered audio** box, next to the six dots. Keep holding the mouse as you move out of the plug-in window. Release over **bar 9** on the new audio track.
+5. Solo that track and play from bar 9. Once you hear the new clip, mute the original Mode3 track to avoid hearing the loop twice. Keep the WAV with your project files.
+
+![The completed render appears in the wide outlined box to the left of Preview. Drag that box to a new audio track.](Render.png)
+
+### If the clip is missing or sounds different
+
+| What happened | What to do |
+| --- | --- |
+| The DAW ignored the drop, or the editor covers the timeline | Click **Show file**. Drag the WAV from its folder or use your DAW’s audio import command. Choose the file from **Renders** for the processed version. **Captures** holds the original input. |
+| The old loop plays over the imported clip | Move the clip to a fresh audio track and solo it. While a loop is loaded, Mode3 replaces the audio coming into its track. |
+| The WAV still has my earlier settings | Click **Render** again after changing the sound, wait for completion, then drag the new file. Earlier clips stay unchanged. |
+| Render is unavailable | Finish or cancel any capture, wait for audio to load, and check the duration. In ARA mode, bounce the region in the host. |
+
+### How BPM affects the export
+
+**Bars** converts the requested bar count into a file duration. The voices keep playing at the speeds you set. A short fragment can repeat several times, and the WAV can end partway through a repetition. Mode3 does not stretch the source to fit the beat.
+
+| Length | BPM | Meter | WAV duration |
+| --- | ---: | --- | ---: |
+| 4 bars | 120 | 4/4 | 8.000 s |
+| 4 bars | 90 | 4/4 | 10.667 s |
+| 4 bars | 60 | 4/4 | 16.000 s |
+| 4 bars | 140 | 7/8 | 6.000 s |
+
+- **Host timing** means the DAW supplies both tempo and time signature. The fields are locked. If the display hasn’t caught up with a project change, start playback briefly so the host can send the updated values.
+- **Manual timing** lets you enter BPM and meter in **Bars** mode. This applies in the standalone app and when either host value is missing.
+- **Seconds** always uses a fixed duration and disables the tempo controls. Choose the unit before setting the length because switching units resets the value.
+
+Check the duration at the top right of the panel. Mode3 uses the tempo and meter at the moment you click **Render**. For a passage that follows a changing tempo map, use your DAW’s bounce or record function.
+
+### What the WAV includes
+
+Each render saves a new stereo 32-bit floating-point WAV at the active sample rate. Playback starts at the beginning of the selection, independent of the DAW playhead. The file includes the current voices, effects, output and loop fade. For a performance with moving controls, DAW automation or effects after Mode3, record or bounce the track through your DAW.
+
+**Save folder…** changes the destination for future renders. The default is **Music → Mode3 → Renders**.
+
+If you plan to repeat the clip, try **Boundary crossfade** at 10 ms and adjust it between 1 and 200 ms.
 
 **Loop fade** applies a 0–20 ms fade to silence at playback boundaries, which can create a small dip. **Boundary crossfade** instead blends an extra continuation into the opening of the finished file with complementary cosine weights. This preserves frame count and duration. On very short exports the blend is limited to half the file. It may soften the opening transient. Independently pitched voices can still have different end phases.
 

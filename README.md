@@ -2,6 +2,8 @@
 
 Mode3 is a three-voice varispeed looper for macOS, Windows and Linux. Capture a passage from an audio track or open a file, select a loop, then play it back at three independent speeds. Each voice has its own pitch, direction, level, pan, mute, Scrambler and filter.
 
+[Install Mode3](#install-version-050) · [Make a loop](#make-a-loop) · [Get the processed loop back into your project](#get-the-processed-loop-back-into-your-project)
+
 ![Mode3 showing a shared loop with three playheads and independent voice controls](docs/Mode3.png)
 
 ## Install version 0.5.0
@@ -28,10 +30,22 @@ The [installation guide](docs/Installation.md) covers upgrades, host menus, resc
 1. Add **Mode3** to an audio track. In **HOST TRANSPORT** mode, click **Capture**, play a passage and stop playback. Alternatively, choose **Load audio** or drop a file onto the editor. In the standalone app, start with a file.
 2. Drag across the waveform to select a fragment. Start playback again. All three playheads use the same selection.
 3. Try tuning one voice down 12 semitones and another up 7, then reverse the third. Mute a voice to hear the others without resetting its position.
-4. Open **Effects** to rearrange slices or filter a voice. In **Render**, choose a length, save a stereo WAV and drag it into your DAW.
-5. Choose **Clear audio** to restore track input. The recorded WAV and your voice settings stay intact.
+4. Open **Effects** to rearrange slices or filter a voice. When you like the sound, open **Render** next to **Effects**.
 
-**Back up the audio with your project.** Sessions store paths to imported and captured files. Captures and renders normally live in your Music folder under `Mode3/Captures` and `Mode3/Renders`.
+## Get the processed loop back into your project
+
+**Render** saves a stereo WAV with your Mode3 voices and effects. Drag the finished WAV from the bottom of the tab to place it on your timeline.
+
+1. Select **Bars** or **Seconds**, then set **Length**. For an eight-second clip at 120 BPM in 4/4, choose **Bars** and enter **4**. [BPM sets the duration in Bars mode](docs/Guide.md#how-bpm-affects-the-export) while the voices keep their speed.
+2. Click the green **Render** button. Wait for **Rendered** beside it. You can use **Preview** to hear the saved WAV.
+3. Grab the **Drag rendered audio** box at the bottom left, marked with six dots. Drop it onto a **new audio track** where you want the clip to start.
+4. Solo the new track to check the clip. Mute the original Mode3 track if you only want to hear the WAV.
+
+![Render tab after a four-bar export. Drag the outlined box at bottom left, beside Preview, onto a new audio track.](docs/Render.png)
+
+**If the drop fails**, click **Show file** and import the WAV from its folder. **If you see ARA / HOST REGIONS**, use your DAW’s bounce or render command instead. See the [rendering guide](docs/Guide.md#put-a-processed-loop-on-the-timeline) for details.
+
+**Back up the audio with your project.** Sessions store paths to imported and captured files. Captures and renders normally live in your Music folder under `Mode3/Captures` and `Mode3/Renders`. **Clear audio** restores track input and keeps your saved WAVs.
 
 ## Documentation
 
