@@ -2,7 +2,7 @@
 
 Mode3 is a three-voice varispeed looper for macOS, Windows and Linux. Capture a passage from an audio track or open a file, select a loop, then play it back at three independent speeds. Each voice has its own pitch, direction, level, pan, mute, Scrambler and filter.
 
-[Install Mode3](#install-version-050) · [Make a loop](#make-a-loop) · [Get the processed loop back into your project](#get-the-processed-loop-back-into-your-project)
+[Install Mode3](#install-version-050) · [Make a loop](#make-a-loop) · [Record a live performance](#record-a-live-performance) · [Render a WAV](#get-the-processed-loop-back-into-your-project)
 
 ![Mode3 showing a shared loop with three playheads and independent voice controls](docs/Mode3.png)
 
@@ -30,7 +30,17 @@ The [installation guide](docs/Installation.md) covers upgrades, host menus, resc
 1. Add **Mode3** to an audio track. In **HOST TRANSPORT** mode, click **Capture**, play a passage and stop playback. Alternatively, choose **Load audio** or drop a file onto the editor. In the standalone app, start with a file.
 2. Drag across the waveform to select a fragment. Start playback again. All three playheads use the same selection.
 3. Try tuning one voice down 12 semitones and another up 7, then reverse the third. Mute a voice to hear the others without resetting its position.
-4. Open **Effects** to rearrange slices or filter a voice. When you like the sound, open **Render** next to **Effects**.
+4. Open **Effects** to rearrange slices or filter a voice. You can record yourself playing the controls or export a loop with the current settings.
+
+## Record a live performance
+
+Want to save a pitch sweep, a sudden reverse or a perfectly timed **Shuffle**? Record the **output** of the Mode3 track in your DAW. Mode3’s **Capture** records the input, and **Render** uses the settings you had when you clicked it.
+
+1. Get your loop playing, then stop the transport. Create a new stereo audio track for the take.
+2. Route the Mode3 track’s processed audio to the new track using an unused bus or a **Post FX** input. Arm only the new track.
+3. Press **Record** in your DAW and play the Mode3 controls. Stop, disarm the recording track and listen back with the original track muted.
+
+The new clip contains the sound of your performance. To edit the knob movements later, use plug-in automation. The [live recording guide](docs/Guide.md#record-a-live-performance) covers Logic Pro, Ableton Live and REAPER, plus an automation workflow for GarageBand.
 
 ## Get the processed loop back into your project
 

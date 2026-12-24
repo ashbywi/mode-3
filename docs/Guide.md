@@ -1,6 +1,6 @@
 # Mode3 user guide
 
-Already have a loop you like? [Put the processed audio on your timeline](#put-a-processed-loop-on-the-timeline).
+Already have a loop you like? [Record yourself playing the controls](#record-a-live-performance) or [render a WAV with the current settings](#put-a-processed-loop-on-the-timeline).
 
 ## Choose your source
 
@@ -64,6 +64,59 @@ Host automation covers the controls, including mute and tuning modes. Ordinary i
 
 **Filter** always stays independent per voice. Turn left for low-pass and right for high-pass. Double-click for neutral. Resonance emphasizes the cutoff and Drive adds compensated soft saturation. Center and bypass become fully dry after a short ramp.
 
+## Record a live performance
+
+Use your DAW to record the sound coming **out of** Mode3 while you play the controls. For example, start with one voice, bring in a reversed second voice, then press **Shuffle** and sweep the filter. The recording keeps the timing of those moves even if you change the plug-in settings later.
+
+| What you want to keep | What to use |
+| --- | --- |
+| The incoming passage to use as a loop | Mode3 **Capture** |
+| A WAV of a chosen length with the current settings | Mode3 **Render** |
+| The audio you perform in real time | Your DAW’s **Record** button and a second audio track |
+| Control movements you can revise later | Your DAW’s plug-in automation |
+
+### Set up two tracks
+
+Call the track with Mode3 **Loop** and create an empty stereo audio track called **Take**. Leave Mode3 on Loop only. Stop any render preview, play the project and check that you hear the live loop. Stop playback before setting up the route.
+
+**Loop → Mode3 → bus or post-effects output → Take**
+
+Use one listening path so the loop doesn’t sound twice as loud. Keep Take’s output separate from the bus feeding its input to avoid feedback. If you only want Mode3 in the recording, bypass any later inserts on Loop.
+
+#### Logic Pro
+
+1. On **Take**, choose an unused stereo bus in the **Input** slot, for example **Bus 10**.
+2. On **Loop**, note the current **Output** and change it to that same bus. Leave Take’s output on **Stereo Out**. If Logic creates an extra Aux for this bus, set that Aux to **No Output** so you only hear Take.
+3. Enable input monitoring **I** and record-enable **R** on Take. Press **Record** in Logic and perform. After stopping, turn off **I** and **R**, restore Loop’s original output and mute Loop to check the take.
+
+See [Logic Pro channel strip controls](https://support.apple.com/guide/logicpro/channel-strip-controls-lgcpbc219210/mac).
+
+#### Ableton Live
+
+1. In Arrangement View, set **Take → Audio From** to **Loop**. In the chooser below it, select **Post FX**. Choose **Post Mixer** if you also want Loop’s track fader and pan changes.
+2. Set **Monitor** on Take to **Off** so you hear Loop directly. Arm only Take and start **Arrangement Record**.
+3. Play the controls, stop recording, disarm Take and deactivate Loop to hear the recorded clip by itself.
+
+See [Live’s routing and monitoring guide](https://www.ableton.com/en/live-manual/12/routing-and-i-o/).
+
+#### REAPER
+
+1. Drag **ROUTE** from **Loop** to **Take** to create a stereo send. Use **Post-Fader (Post-Pan)**. Disable **Master/parent send** on Loop so you hear it only through Take.
+2. On Take, select **Input → None** to exclude hardware inputs. Right-click its record-arm button and choose **Record: output → Stereo**. Enable monitoring and arm Take.
+3. Press **Record** in REAPER and perform. Stop and save the take. Disarm Take, mute the send and restore Loop’s **Master/parent send**. Mute Loop to audition the recording.
+
+See the [REAPER User Guide](https://dlx.reaper.fm/userguide/html/) sections on sends and recording track output.
+
+#### GarageBand on Mac
+
+For an editable alternative, press **A** to show automation. Choose an available Mode3 parameter from the track’s automation menu and draw the changes. Solo the track, use **Share → Export Song to Disk**, then drag the exported file onto a new audio track. This workflow plays back the automation you drew. It won’t capture spontaneous knob moves during export.
+
+See Apple’s guides to [track automation](https://support.apple.com/guide/garageband/show-track-automation-curves-gbnd939b92d8/mac) and [exporting a song](https://support.apple.com/guide/garageband/export-songs-to-disk-or-icloud-gbnd7cbf5ed9/mac).
+
+### Check the routing with a short take
+
+Record a few seconds and mute all three voices halfway through. Play back Take alone. You should hear the loop fall silent where you muted it. If the original passage plays straight through, check that the recording receives the signal **after** Mode3 and that **Capture** and **Preview** are off.
+
 ## Put a processed loop on the timeline
 
 Use **Render** after capturing a passage or loading a file. Mode3 combines the audible voices and effects into one stereo WAV. You decide where to place the clip in your project. If the editor says **ARA / HOST REGIONS**, use the [host’s bounce or render command](#ara-and-logic-pro).
@@ -106,7 +159,7 @@ Check the duration at the top right of the panel. Mode3 uses the tempo and meter
 
 ### What the WAV includes
 
-Each render saves a new stereo 32-bit floating-point WAV at the active sample rate. Playback starts at the beginning of the selection, independent of the DAW playhead. The file includes the current voices, effects, output and loop fade. For a performance with moving controls, DAW automation or effects after Mode3, record or bounce the track through your DAW.
+Each render saves a new stereo 32-bit floating-point WAV at the active sample rate. Playback starts at the beginning of the selection, independent of the DAW playhead. The file includes the current voices, effects, output and loop fade. To keep moving controls, DAW automation or effects after Mode3, [record a live performance](#record-a-live-performance) or bounce the track through your DAW.
 
 **Save folder…** changes the destination for future renders. The default is **Music → Mode3 → Renders**.
 
