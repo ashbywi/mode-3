@@ -62,6 +62,7 @@ The new clip contains the sound of your performance. To edit the knob movements 
 - [User guide](docs/Guide.md) — waveform gestures, tuning, effects, transport, capture, rendering and ARA
 - [Build and test](docs/Building.md) — pinned SDKs, platform commands, packaging and source map
 - [Release notes](CHANGELOG.md) — feature history and compatibility
+- [Roadmap](ROADMAP.md) — Live Record and pitch-preserving time stretching
 
 ## License
 
