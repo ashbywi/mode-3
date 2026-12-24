@@ -1,0 +1,10 @@
+/build*/
+/Dependencies/
+/out/
+/logs/
+.DS_Store
+*.user
+*.xcuserstate
+xcuserdata/
+.vs/
+.idea/
