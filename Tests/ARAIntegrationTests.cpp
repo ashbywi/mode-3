@@ -1,20 +1,13 @@
-#if defined(__APPLE__)
-#include <CoreFoundation/CoreFoundation.h>
-#elif defined(_WIN32)
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#endif
-
 #include "PluginProcessor.h"
 #include "ARAIntegration.h"
+#include "ARAParameterBridge.h"
 #include "TestPlatform.h"
 #include <ARA_Library/Dispatch/ARAHostDispatch.h>
 
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -168,6 +161,11 @@ public:
             || !juce::MessageManager::getInstance()->isThisTheMessageThread();
     }
     void notifyDocumentDataChanged() noexcept override {}
+
+    bool regionChanged(ARA::ARAPlaybackRegionHostRef region) const
+    {
+        return std::find(changedRegions.begin(), changedRegions.end(), region) != changedRegions.end();
+    }
 
     std::vector<ARA::ARAPlaybackRegionHostRef> changedRegions;
     bool rendering = false, receivedDuringRender = false, receivedOffMessageThread = false;
@@ -447,26 +445,8 @@ void checkSplitInstanceParameters(const ARA::ARAFactory* factory)
     document.enableAudioSourceSamplesAccess(source, true);
     const auto flushControlChanges = [&]
     {
-        // The plugin disables JUCE modal loops, so pump the native control loop
-        // directly without changing the production build's compile definitions.
-#if JUCE_MAC
-        CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.03, false);
-#elif JUCE_LINUX
-        juce::Thread::sleep(30);
-        juce::Timer::callPendingTimersSynchronously();
-#elif JUCE_WINDOWS
-        const auto deadline = juce::Time::getMillisecondCounterHiRes() + 30.0;
-        do
-        {
-            MSG message{};
-            while (::PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
-            {
-                ::TranslateMessage(&message);
-                ::DispatchMessageW(&message);
-            }
-            juce::Thread::sleep(1);
-        } while (juce::Time::getMillisecondCounterHiRes() < deadline);
-#endif
+        // Synchronise every editor in this document on the host's control thread.
+        flushMode3ARAParameterChanges(editors.front()->getDocumentController());
         document.notifyModelUpdates();
     };
     juce::AudioBuffer<float> output(2, blockSize), otherOutput(2, blockSize);
@@ -496,11 +476,9 @@ void checkSplitInstanceParameters(const ARA::ARAFactory* factory)
          "transient playback APVTS can retain defaults while rendering edited ARA content");
     const auto firstRegionHostRef = reinterpret_cast<ARA::ARAPlaybackRegionHostRef>(&regionTags[0]);
     const auto secondRegionHostRef = reinterpret_cast<ARA::ARAPlaybackRegionHostRef>(&regionTags[1]);
-    require(std::find(modelUpdates.changedRegions.begin(), modelUpdates.changedRegions.end(), firstRegionHostRef)
-                != modelUpdates.changedRegions.end(),
+    require(modelUpdates.regionChanged(firstRegionHostRef),
             "editor changes invalidate cached rendered audio for the affected region");
-    require(std::find(modelUpdates.changedRegions.begin(), modelUpdates.changedRegions.end(), secondRegionHostRef)
-                == modelUpdates.changedRegions.end(),
+    require(!modelUpdates.regionChanged(secondRegionHostRef),
             "editing one track does not invalidate an independent modification on another track");
     renderTrack(1, otherOutput, 48000);
     for (int channel = 0; channel < otherOutput.getNumChannels(); ++channel)
@@ -630,8 +608,9 @@ void checkSplitInstanceParameters(const ARA::ARAFactory* factory)
     presetProperties.persistentID = "prebind-preset-modification";
     const auto presetModification = document.createAudioModification(source,
         reinterpret_cast<ARA::ARAAudioModificationHostRef>(&presetModificationTag), &presetProperties);
-    const auto presetRegion = document.createPlaybackRegion(presetModification,
-        reinterpret_cast<ARA::ARAPlaybackRegionHostRef>(&presetRegionTag), &cloneRegionProperties);
+    const auto presetRegionHostRef = reinterpret_cast<ARA::ARAPlaybackRegionHostRef>(&presetRegionTag);
+    const auto presetRegion = document.createPlaybackRegion(presetModification, presetRegionHostRef,
+                                                             &cloneRegionProperties);
     document.endEditing();
     juce::AudioProcessor::setTypeOfNextNewPlugin(mode3::test::hostedWrapper);
     auto presetEditor = std::make_unique<Mode3AudioProcessor>();
@@ -645,8 +624,21 @@ void checkSplitInstanceParameters(const ARA::ARAFactory* factory)
     require(presetEditor->bindToARA(instance->documentControllerRef, knownRoles,
                 ARA::kARAEditorRendererRole | ARA::kARAEditorViewRole) != nullptr,
             "editor binds after its AU preset has already been restored");
+    modelUpdates.changedRegions.clear();
     presetEditor->getEditorRenderer()->addPlaybackRegion(presetRegion);
-    flushControlChanges();
+
+    // Test automatic publication without forcing a bridge flush. The first
+    // timer dispatch may only service editors that were already bound.
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (!modelUpdates.regionChanged(presetRegionHostRef) && std::chrono::steady_clock::now() < deadline)
+    {
+        juce::Thread::sleep(2);
+        juce::Timer::callPendingTimersSynchronously();
+        document.notifyModelUpdates();
+    }
+    require(modelUpdates.regionChanged(presetRegionHostRef),
+            "the editor publishes the restored preset to the host before playback");
+
     auto presetPlayer = makeProcessor(ARA::kARAPlaybackRendererRole, playheads[0]);
     presetPlayer->getPlaybackRenderer()->addPlaybackRegion(presetRegion);
     presetPlayer->prepareToPlay(outputRate, blockSize);
